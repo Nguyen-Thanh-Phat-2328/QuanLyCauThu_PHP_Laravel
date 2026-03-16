@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Players;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -12,7 +13,8 @@ class PlayerController extends Controller
      */
     public function index()
     {
-        $data = DB::table('players')->get();
+        // $data = DB::table('players')->get();
+        $data = Players::all();
         // dd($data);
         return view('list', compact('data'));
     }
@@ -47,15 +49,22 @@ class PlayerController extends Controller
 
         if(empty($err)) {
             // dd('insert');
-            DB::table('players') -> insert(
-                ['name' => $request -> name,
-                'age' => $request -> age,
-                'country' => $request -> country,
-                'position' => $request -> position,
-                'salary' => $request -> salary]
-            );
+            // DB::table('players') -> insert(
+            //     ['name' => $request -> name,
+            //     'age' => $request -> age,
+            //     'country' => $request -> country,
+            //     'position' => $request -> position,
+            //     'salary' => $request -> salary]
+            // );
+            $newPlayer = new Players();
+            $newPlayer -> name = $request -> name;
+            $newPlayer -> age = $request -> age;
+            $newPlayer -> country = $request -> country;
+            $newPlayer -> position = $request -> position;
+            $newPlayer -> salary = $request -> salary;
+            $newPlayer -> save();
 
-            return view('add', compact('err'));
+            return redirect('/player/list');
         } else {
             // dd('no insert');
             return view('add', compact('err'));
@@ -65,13 +74,24 @@ class PlayerController extends Controller
     public function edit($id) {
         // $id = request() -> id;
         // dd($id);
-        $player = DB::table('players') -> where ('id', $id) -> get();
+
+        // $player = DB::table('players') -> where ('id', $id) -> get();
+        $player = Players::where('id', $id)->get();
         // dd($player);
+        
         return view('edit', compact('player'));
     }
 
     public function update(Request $request, $id) {
-        DB::table('players') -> where('id', $id) -> update(
+        // DB::table('players') -> where('id', $id) -> update(
+        //     ['name' => $request -> name,
+        //     'age' => $request -> age,
+        //     'country' => $request -> country,
+        //     'position' => $request -> position,
+        //     'salary' => $request -> salary]
+        // );
+
+        Players::where('id', $id) -> update(
             ['name' => $request -> name,
             'age' => $request -> age,
             'country' => $request -> country,
@@ -82,7 +102,9 @@ class PlayerController extends Controller
     }
 
     public function delete($id) {
-        DB::table('players') -> where('id', $id) -> delete();
+        // DB::table('players') -> where('id', $id) -> delete();
+        Players::where('id', $id) -> delete();
+
         return redirect('/player/list');
     }
 }
